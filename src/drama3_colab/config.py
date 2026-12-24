@@ -92,7 +92,7 @@ MODEL_PRESETS: dict[str, ModelPreset] = {
 }
 
 DEFAULT_QUANT = "q4"
-DEFAULT_SESSION_NAME = "drama3-l4"
+DEFAULT_SESSION_NAME = "drama3"
 DEFAULT_GPU = "L4"
 DEFAULT_SERVER_PORT = 8035
 
@@ -167,6 +167,8 @@ class CliConfig:
     default_max_tokens: int = 1024
     default_chunk_size: int = 128
     default_chunk_mode: str = "tag_aware"
+    default_output_channels: int = 1
+    default_output_bitrate: str = "128k"
 
     def resolve_preset(self, quant: Optional[str] = None) -> ModelPreset:
         key = (quant or self.quant).lower()

@@ -1,4 +1,4 @@
-"""Command-line interface for Fish Audio Drama 3 with Google Colab L4 offloading."""
+"""Command-line interface for Fish Audio Drama 3 with Google Colab GPU offloading."""
 
 from __future__ import annotations
 
@@ -39,8 +39,8 @@ err_console = Console(stderr=True)
 app = typer.Typer(
     name="drama3",
     help=(
-        "Use Fish Audio Drama 3 locally while offloading GPU inference to an "
-        "NVIDIA L4 in Google Colab via `google-colab-cli`."
+        "Use Fish Audio Drama 3 locally while offloading GPU inference to "
+        "Google Colab GPUs (L4, T4, A100, H100, G4) via `google-colab-cli`."
     ),
     no_args_is_help=True,
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -159,9 +159,9 @@ def version() -> None:
 
 @app.command()
 def models() -> None:
-    """List available Fish Audio Drama 3 GGUF presets and L4 recommendations."""
+    """List available Fish Audio Drama 3 GGUF presets and GPU offload defaults."""
     cfg = load_config()
-    table = Table(title="Fish Audio Drama 3 GGUF Presets (Colab L4 = 24 GB VRAM / 53 GB RAM)")
+    table = Table(title="Fish Audio Drama 3 GGUF Presets (Default GPU: L4 — 24 GB VRAM / 53 GB RAM)")
     table.add_column("Quant", style="bold cyan")
     table.add_column("Size", justify="right")
     table.add_column("L4 CPU Layers", justify="right")
@@ -250,19 +250,19 @@ def doctor(
 @app.command()
 def up(
     session: Annotated[Optional[str], typer.Option("-s", "--session", help="Colab session name.")] = None,
-    gpu: Annotated[Optional[str], typer.Option("--gpu", help="Colab GPU type (default: L4).")] = None,
+    gpu: Annotated[Optional[str], typer.Option("--gpu", help="Colab GPU type: L4 (default), T4, A100, H100, G4.")] = None,
     quant: Annotated[Optional[str], typer.Option("--quant", help="GGUF preset: q4, q4-f32, q4-bf16, q3, q2, q4-4bit, small.")] = None,
     cpu_expert_layers: Annotated[Optional[int], typer.Option("--cpu-expert-layers", min=0, max=40, help="Override MoE layers evaluated on CPU RAM.")] = None,
     context_length: Annotated[Optional[int], typer.Option("--context-length", min=512, max=8192, help="KV cache context length (prompt + reference + frames).")] = None,
     perf_mode: Annotated[Optional[str], typer.Option("--perf-mode", help="AR decode preset: cuda_perf or off.")] = None,
     cache_dir: Annotated[Optional[str], typer.Option("--cache-dir", help="Remote cache dir (e.g. /content/drive/MyDrive/drama3-colab) for faster restarts.")] = None,
-    warmup: Annotated[bool, typer.Option("--warmup/--no-warmup", help="Load Drama 3 weights into L4 VRAM immediately during startup.")] = False,
+    warmup: Annotated[bool, typer.Option("--warmup/--no-warmup", help="Load Drama 3 weights into GPU VRAM immediately during startup.")] = False,
     force_reinstall: Annotated[bool, typer.Option("--force-reinstall", help="Re-download audio.cpp binary even if already installed.")] = False,
     skip_setup: Annotated[bool, typer.Option("--skip-setup", help="Only provision the Colab VM without bootstrapping Drama 3.")] = False,
     high_mem: Annotated[bool, typer.Option("--high-mem", help="Request Colab high-RAM machine shape (ignored for L4).")] = False,
     auth: Annotated[Optional[str], typer.Option("--auth", help="Override colab auth strategy (oauth2|adc).")] = None,
 ) -> None:
-    """Provision a Colab L4 runtime, install Drama 3, and start the warm GPU server."""
+    """Provision a Colab GPU runtime, install Drama 3, and start the warm GPU server."""
     try:
         cfg, client = _make_client(auth=auth)
         data = client.up(
@@ -312,7 +312,7 @@ def down(
     all_sessions: Annotated[bool, typer.Option("--all", help="Stop all active Colab sessions.")] = False,
     auth: Annotated[Optional[str], typer.Option("--auth", help="Override colab auth strategy (oauth2|adc).")] = None,
 ) -> None:
-    """Stop the Colab L4 runtime so idle GPUs stop consuming compute units."""
+    """Stop the Colab GPU runtime so idle GPUs stop consuming compute units."""
     try:
         _, client = _make_client(auth=auth)
         out = client.down(session_name=session, stop_all=all_sessions)
@@ -327,7 +327,7 @@ def status(
     as_json: Annotated[bool, typer.Option("--json", help="Print status as JSON.")] = False,
     auth: Annotated[Optional[str], typer.Option("--auth", help="Override colab auth strategy (oauth2|adc).")] = None,
 ) -> None:
-    """Show Colab session status, compute balance, L4 VRAM usage, and Drama 3 server health."""
+    """Show Colab session status, compute balance, GPU VRAM usage, and Drama 3 server health."""
     try:
         _, client = _make_client(auth=auth)
         info = client.status(session_name=session)
@@ -339,7 +339,7 @@ def status(
         if not active:
             console.print(
                 f"[yellow]Session '{info['session_name']}' is not running.[/yellow] "
-                f"Run `drama3 up -s {info['session_name']}` to start an L4 runtime."
+                f"Run `drama3 up -s {info['session_name']}` to start a GPU runtime."
             )
             if info.get("all_sessions"):
                 console.print(f"[dim]Other active sessions: {', '.join(s['name'] for s in info['all_sessions'])}[/dim]")
@@ -404,7 +404,7 @@ def proxy(
     identity: Annotated[Optional[str], typer.Option("-i", "--identity", help="SSH key path (ed25519 or ecdsa).")] = None,
     auth: Annotated[Optional[str], typer.Option("--auth", help="Override colab auth strategy (oauth2|adc).")] = None,
 ) -> None:
-    """Forward the Colab L4 Drama 3 HTTP API & WebUI to http://127.0.0.1:<port> over SSH."""
+    """Forward the Colab Drama 3 HTTP API & WebUI to http://127.0.0.1:<port> over SSH."""
     try:
         cfg, client = _make_client(auth=auth)
         name = client.ensure_session_active(session)
@@ -437,7 +437,8 @@ def proxy(
 @app.command()
 def speak(
     text: Annotated[Optional[str], typer.Argument(help="Text to synthesize (supports [cues], <tags>, <|speaker:N|>, phonemes). Or pipe stdin.")] = None,
-    output: Annotated[Path, typer.Option("-o", "--out", help="Output WAV file path.")] = Path("drama3_out.wav"),
+    output: Annotated[Path, typer.Option("-o", "--out", help="Output audio path (e.g. .mp3, .wav, .m4a; encoded with -ac 1 -b:a 128k).")] = Path("drama3_out.wav"),
+    bitrate: Annotated[Optional[str], typer.Option("--bitrate", help="Output audio bitrate passed to ffmpeg `-b:a` (default: 128k).")] = None,
     text_file: Annotated[Optional[Path], typer.Option("-f", "--text-file", help="Read input text from a UTF-8 file.")] = None,
     direction: Annotated[Optional[str], typer.Option("-d", "--direction", help="Director's note (formats `Direction: ...\\nLine: ...`).")] = None,
     style: Annotated[Optional[str], typer.Option("--style", help="Opening inline style cue (prepends `[style]`).")] = None,
@@ -465,7 +466,7 @@ def speak(
     session: Annotated[Optional[str], typer.Option("-s", "--session", help="Colab session name.")] = None,
     auth: Annotated[Optional[str], typer.Option("--auth", help="Override colab auth strategy (oauth2|adc).")] = None,
 ) -> None:
-    """Synthesize expressive, directable speech with Fish Audio Drama 3 on Colab L4."""
+    """Synthesize expressive, directable speech with Fish Audio Drama 3 on Colab GPU."""
     try:
         raw_text = _read_text_input(text, text_file)
         formatted = format_directed_text(raw_text, direction=direction, style=style, language=language)
@@ -491,6 +492,7 @@ def speak(
             skip_empty_chunks=skip_empty_chunks,
             stream=stream,
             lora=lora,
+            output_bitrate=bitrate,
             auto_up=auto_up,
             on_line=None if as_json else _progress,
         )
@@ -507,7 +509,8 @@ def clone(
     ref_text: Annotated[Optional[str], typer.Option("--ref-text", help="Exact transcript of --ref audio.")] = None,
     auto_transcribe: Annotated[bool, typer.Option("--auto-transcribe", help="Auto-transcribe --ref on Colab CPU if --ref-text is omitted.")] = False,
     save_voice: Annotated[Optional[str], typer.Option("--save-voice", help="Also save the encoded voice under this name for fast reuse.")] = None,
-    output: Annotated[Path, typer.Option("-o", "--out", help="Output WAV file path.")] = Path("drama3_clone.wav"),
+    output: Annotated[Path, typer.Option("-o", "--out", help="Output audio path (e.g. .mp3, .wav, .m4a; encoded with -ac 1 -b:a 128k).")] = Path("drama3_clone.wav"),
+    bitrate: Annotated[Optional[str], typer.Option("--bitrate", help="Output audio bitrate passed to ffmpeg `-b:a` (default: 128k).")] = None,
     text_file: Annotated[Optional[Path], typer.Option("-f", "--text-file", help="Read target text from file.")] = None,
     direction: Annotated[Optional[str], typer.Option("-d", "--direction", help="Director's note for the performance.")] = None,
     style: Annotated[Optional[str], typer.Option("--style", help="Opening inline style cue (e.g. 'warm and relaxed').")] = None,
@@ -571,6 +574,7 @@ def clone(
             max_tokens=max_tokens,
             duration_sec=duration,
             postprocess=postprocess,
+            output_bitrate=bitrate,
             auto_up=auto_up,
             on_line=None if as_json else _progress,
         )
@@ -585,7 +589,8 @@ def dialogue(
     text: Annotated[Optional[str], typer.Argument(help="Inline multi-speaker script using <|speaker:0|>, <|speaker:1|>, ...")] = None,
     script: Annotated[Optional[Path], typer.Option("--script", "-f", help="Path to a .txt Drama 3 script or structured .json dialogue file.")] = None,
     speaker: Annotated[Optional[list[str]], typer.Option("--speaker", help="Map speaker to voice: `0=alice`, `narrator=alice`, or `1=bob.wav::Transcript`. Repeatable.")] = None,
-    output: Annotated[Path, typer.Option("-o", "--out", help="Output WAV file path.")] = Path("drama3_dialogue.wav"),
+    output: Annotated[Path, typer.Option("-o", "--out", help="Output audio path (e.g. .mp3, .wav, .m4a; encoded with -ac 1 -b:a 128k).")] = Path("drama3_dialogue.wav"),
+    bitrate: Annotated[Optional[str], typer.Option("--bitrate", help="Output audio bitrate passed to ffmpeg `-b:a` (default: 128k).")] = None,
     auto_transcribe: Annotated[bool, typer.Option("--auto-transcribe", help="Auto-transcribe inline speaker WAVs if transcript is omitted.")] = False,
     seed: Annotated[Optional[int], typer.Option("--seed", min=0)] = None,
     temperature: Annotated[Optional[float], typer.Option("--temperature", min=0.0, max=2.0)] = None,
@@ -631,6 +636,7 @@ def dialogue(
             chunk_mode=chunk_mode,
             skip_empty_chunks=skip_empty_chunks,
             postprocess=postprocess,
+            output_bitrate=bitrate,
             auto_up=auto_up,
             on_line=None if as_json else _progress,
         )
@@ -648,7 +654,8 @@ def edit(
     prev_text: Annotated[Optional[str], typer.Option("--prev-text", help="Exact transcript of --prev-audio.")] = None,
     voice: Annotated[Optional[str], typer.Option("-v", "--voice", help="Optional saved voice reference to anchor speaker timbre.")] = None,
     direction: Annotated[Optional[str], typer.Option("-d", "--direction", help="Optional director's note for the edit.")] = None,
-    output: Annotated[Path, typer.Option("-o", "--out", help="Output WAV file path.")] = Path("drama3_edit.wav"),
+    output: Annotated[Path, typer.Option("-o", "--out", help="Output audio path (e.g. .mp3, .wav, .m4a; encoded with -ac 1 -b:a 128k).")] = Path("drama3_edit.wav"),
+    bitrate: Annotated[Optional[str], typer.Option("--bitrate", help="Output audio bitrate passed to ffmpeg `-b:a` (default: 128k).")] = None,
     save_take: Annotated[Optional[str], typer.Option("--save-take", help="Save the edited take artifact for chained revisions.")] = None,
     seed: Annotated[Optional[int], typer.Option("--seed", min=0)] = None,
     temperature: Annotated[Optional[float], typer.Option("--temperature", min=0.0, max=2.0)] = None,
@@ -683,6 +690,7 @@ def edit(
             max_tokens=max_tokens,
             duration_sec=duration,
             postprocess=postprocess,
+            output_bitrate=bitrate,
             on_line=None if as_json else _progress,
         )
         _print_synthesis_result(res, as_json=as_json)
@@ -697,7 +705,8 @@ def revise(
     from_take: Annotated[str, typer.Option("--from-take", help="Saved take name to revise.")] = ...,
     text: Annotated[Optional[str], typer.Argument(help="Optional updated text; defaults to the original take's text.")] = None,
     voice: Annotated[Optional[str], typer.Option("-v", "--voice", help="Optional saved voice reference.")] = None,
-    output: Annotated[Path, typer.Option("-o", "--out", help="Output WAV file path.")] = Path("drama3_revised.wav"),
+    output: Annotated[Path, typer.Option("-o", "--out", help="Output audio path (e.g. .mp3, .wav, .m4a; encoded with -ac 1 -b:a 128k).")] = Path("drama3_revised.wav"),
+    bitrate: Annotated[Optional[str], typer.Option("--bitrate", help="Output audio bitrate passed to ffmpeg `-b:a` (default: 128k).")] = None,
     save_take: Annotated[Optional[str], typer.Option("--save-take", help="Save the revised take artifact for further turns.")] = None,
     seed: Annotated[Optional[int], typer.Option("--seed", min=0)] = None,
     temperature: Annotated[Optional[float], typer.Option("--temperature", min=0.0, max=2.0)] = None,
@@ -729,6 +738,7 @@ def revise(
             top_k=top_k,
             max_tokens=max_tokens,
             postprocess=postprocess,
+            output_bitrate=bitrate,
             on_line=None if as_json else _progress,
         )
         _print_synthesis_result(res, as_json=as_json)
@@ -745,6 +755,7 @@ def continue_take(
     direction: Annotated[Optional[str], typer.Option("-d", "--direction")] = None,
     style: Annotated[Optional[str], typer.Option("--style")] = None,
     output: Annotated[Path, typer.Option("-o", "--out")] = Path("drama3_continue.wav"),
+    bitrate: Annotated[Optional[str], typer.Option("--bitrate", help="Output audio bitrate passed to ffmpeg `-b:a` (default: 128k).")] = None,
     save_take: Annotated[Optional[str], typer.Option("--save-take")] = None,
     seed: Annotated[Optional[int], typer.Option("--seed", min=0)] = None,
     temperature: Annotated[Optional[float], typer.Option("--temperature", min=0.0, max=2.0)] = None,
@@ -774,6 +785,7 @@ def continue_take(
             top_k=top_k,
             max_tokens=max_tokens,
             postprocess=postprocess,
+            output_bitrate=bitrate,
             on_line=None if as_json else _progress,
         )
         _print_synthesis_result(res, as_json=as_json)
@@ -790,7 +802,7 @@ def batch(
     session: Annotated[Optional[str], typer.Option("-s", "--session")] = None,
     auth: Annotated[Optional[str], typer.Option("--auth")] = None,
 ) -> None:
-    """Render a batch of lines/scenes against the warm Colab L4 server."""
+    """Render a batch of lines/scenes against the warm Colab GPU server."""
     try:
         if not manifest.is_file():
             raise FileNotFoundError(f"Batch manifest not found: {manifest}")
@@ -832,6 +844,7 @@ def batch(
                 max_tokens=item.get("max_tokens"),
                 duration_sec=item.get("duration_sec"),
                 postprocess=bool(item.get("postprocess", False)),
+                output_bitrate=item.get("bitrate"),
                 on_line=_progress,
             )
             results.append(
@@ -997,7 +1010,7 @@ def lora_install(
     session: Annotated[Optional[str], typer.Option("-s", "--session")] = None,
     auth: Annotated[Optional[str], typer.Option("--auth")] = None,
 ) -> None:
-    """Validate and upload a Drama 3 tower LoRA adapter to the Colab L4 runtime."""
+    """Validate and upload a Drama 3 tower LoRA adapter to the Colab GPU runtime."""
     try:
         _, client = _make_client(auth=auth)
         entry = client.install_lora(adapter_dir, alias=name, session_name=session, on_line=_progress)

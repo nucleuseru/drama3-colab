@@ -15,7 +15,12 @@ import pytest
 from typer.testing import CliRunner
 
 from drama3_colab import remote_scripts
-from drama3_colab.audio_utils import ensure_reference_wav, inspect_wav, is_standard_pcm16_wav
+from drama3_colab.audio_utils import (
+    encode_output_audio,
+    ensure_reference_wav,
+    inspect_wav,
+    is_standard_pcm16_wav,
+)
 from drama3_colab.cli import app
 from drama3_colab.client import Drama3Client
 from drama3_colab.colab import (
@@ -125,13 +130,13 @@ def test_extract_sentinel_json_ignores_chatter() -> None:
 
 def test_parse_sessions_output() -> None:
     sample = (
-        "[drama3-l4] m-s-abc123 | Hardware: L4 | Shape: Standard | Variant: GPU | Status: IDLE\n"
+        "[drama3] m-s-abc123 | Hardware: L4 | Shape: Standard | Variant: GPU | Status: IDLE\n"
         "[?] m-s-orphan | Hardware: T4 | Shape: High-RAM | Variant: GPU\n"
         "[colab] Something else\n"
     )
     parsed = parse_sessions_output(sample)
     assert len(parsed) == 2
-    assert parsed[0].name == "drama3-l4"
+    assert parsed[0].name == "drama3"
     assert parsed[0].hardware == "L4"
     assert parsed[0].status == "IDLE"
     assert parsed[1].name == "?"
@@ -144,9 +149,9 @@ def test_colab_bridge_base_cmd_and_proxy() -> None:
     assert bridge.base_cmd() == [
         "colab", "--auth", "adc", "--config", "/tmp/c.json", "--public-api"
     ]
-    proxy = bridge.build_proxy_command("drama3-l4", identity="/home/u/.ssh/id_ed25519")
+    proxy = bridge.build_proxy_command("drama3", identity="/home/u/.ssh/id_ed25519")
     assert "--proxy-mode" in proxy
-    assert "drama3-l4" in proxy
+    assert "drama3" in proxy
     assert "--identity" in proxy
     assert ColabBridge._is_transient_network_error("Errno 101 Network is unreachable") is True
     assert ColabBridge._is_transient_network_error("ReadTimeout: timed out") is True
@@ -271,6 +276,11 @@ def test_audio_utils_inspect_and_normalize(tmp_path: Path) -> None:
     assert not is_standard_pcm16_wav(wav_16k_stereo)
     normalized = ensure_reference_wav(wav_16k_stereo, tmp_path / "work2")
     assert is_standard_pcm16_wav(normalized)
+
+    mp3_out = encode_output_audio(wav_44k, tmp_path / "out.mp3", channels=1, bitrate="128k")
+    assert mp3_out.is_file() and mp3_out.stat().st_size > 0
+    wav_out = encode_output_audio(wav_16k_stereo, tmp_path / "out_mono.wav", channels=1, bitrate="128k")
+    assert inspect_wav(wav_out)["channels"] == 1
 
 
 # ---------------------------------------------------------------------------

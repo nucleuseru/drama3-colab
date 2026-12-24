@@ -103,6 +103,48 @@ def ensure_reference_wav(input_path: Path, work_dir: Path) -> Path:
     return out_path
 
 
+def encode_output_audio(
+    src_wav: Path,
+    dst_path: Path,
+    *,
+    channels: int = 1,
+    bitrate: str = "128k",
+) -> Path:
+    """Post-process generated WAV audio with ffmpeg (`-ac 1 -b:a 128k` by default).
+
+    Supports any output container/codec recognized by ffmpeg (e.g. `.mp3`, `.m4a`,
+    `.aac`, `.ogg`, `.opus`, `.wav`). Falls back to copying the raw mono WAV only
+    when `ffmpeg` is not installed and the destination is `.wav`.
+    """
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        if dst_path.suffix.lower() == ".wav":
+            shutil.copy2(src_wav, dst_path)
+            return dst_path
+        raise RuntimeError(
+            f"Cannot encode '{dst_path}' without `ffmpeg` on PATH. Install ffmpeg or save as `.wav`."
+        )
+
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-loglevel",
+        "error",
+        "-i",
+        str(src_wav),
+        "-ac",
+        str(channels),
+        "-b:a",
+        bitrate,
+        str(dst_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"ffmpeg failed encoding '{dst_path}': {res.stderr.strip()}")
+    return dst_path
+
+
 def find_audio_player() -> Optional[list[str]]:
     """Return a command prefix capable of playing a WAV file locally."""
     if sys.platform == "darwin" and shutil.which("afplay"):

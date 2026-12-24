@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "drama3-colab"
 version = "0.1.0"
-description = "Local CLI for Fish Audio Drama 3 offloading GPU inference to an NVIDIA L4 in Google Colab via google-colab-cli."
+description = "Local CLI for Fish Audio Drama 3 offloading GPU inference to Google Colab GPUs (L4, T4, A100, H100, G4) via google-colab-cli."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

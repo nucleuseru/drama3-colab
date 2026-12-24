@@ -1,14 +1,14 @@
 # drama3-colab
 
-A local CLI for **Fish Audio Drama 3** that runs on your computer while offloading GPU inference to an **NVIDIA L4** (24 GB VRAM / 53 GB RAM) in Google Colab via [`google-colab-cli`](https://pypi.org/project/google-colab-cli/).
+A local CLI for **Fish Audio Drama 3** that runs on your computer while offloading GPU inference to **Google Colab GPUs** (`L4` default, plus `T4`, `A100`, `H100`, and `G4`) via [`google-colab-cli`](https://pypi.org/project/google-colab-cli/).
 
 ## How It Works
 
 Fish Audio Drama 3 is a 35B-parameter Mixture-of-Experts TTS model (3B active parameters per token + 13-layer Codebook-MTP audio tower + 44.1 kHz Fish DAC codec).
 
 `drama3` uses `colab` (`google-colab-cli`) to:
-1. Provision a Google Colab **L4** GPU session (`colab new -s drama3-l4 --gpu L4`).
-2. Download the prebuilt `0xShug0/audio.cpp` CUDA binary (compiled for `sm_75;80;86;89;90`, including Ada Lovelace L4 `sm_89`), verify SHA-256, and resolve CUDA 12 runtime shared libs automatically if Colab ships CUDA 13.
+1. Provision a Google Colab GPU session (`colab new -s drama3 --gpu L4`, or `--gpu T4|A100|H100|G4`).
+2. Download the prebuilt `0xShug0/audio.cpp` CUDA binary (compiled for `sm_75;80;86;89;90`, covering T4, A100, L4, and H100), verify SHA-256, and resolve CUDA 12 runtime shared libs automatically if Colab ships CUDA 13.
 3. Download a quantized **Fish Audio Drama 3** GGUF checkpoint (`Jmica/Drama-3-GGUF`, V2 2026-10-29 weights, or `pentacoxian-dev/drama3-small-GGUF`).
 4. Keep a warm `audiocpp_server` process bound strictly to `127.0.0.1:8035` inside the Colab VM (no public cloudflared tunnels exposed to the internet).
 5. Transfer only tiny JSON job specs, voice references, WAV outputs, and reusable VQ token artifacts over Colab's authenticated session channel (`colab exec` / `colab upload` / `colab download`).
@@ -43,8 +43,8 @@ drama3 doctor
 ## Quick Start
 
 ```bash
-# 1. Start a Colab L4 session, install Drama 3 (Q4 default), and warm up L4 VRAM
-drama3 up --gpu L4 --quant q4 --warmup
+# 1. Start a Colab GPU session (defaults to L4; also supports T4, A100, H100, G4)
+drama3 up --quant q4 --warmup
 
 # 2. Directable expressive speech
 drama3 speak "[warm, relaxed] It has been a long week. [sighs] Ready to hear the plan?" -o hello.wav --play
@@ -76,7 +76,9 @@ drama3 down
 
 ---
 
-## Model Presets (L4 24 GB VRAM + 53 GB RAM)
+## Supported GPUs & Model Presets
+
+`drama3 up --gpu <TYPE>` supports **`L4`** *(default)*, **`T4`**, **`A100`**, **`H100`**, and **`G4`**, automatically choosing MoE CPU-offload layers for each GPU (`0` on `A100`/`H100`, preset values below on `L4`, and higher offload on `T4`).
 
 Inspect all presets anytime with `drama3 models`:
 
@@ -90,7 +92,7 @@ Inspect all presets anytime with `drama3 models`:
 | `q4-4bit` | 21.77 GiB | 4 | Compact 4-bit backbone + Q4_K experts |
 | `small` | 9.74 GiB | 0 | `Drama3-small` IQ3_XXS — fastest startup & download |
 
-> **Tip — Instant restarts with Google Drive:** If you mount Drive on your session (`colab drivemount -s drama3-l4`), pass `--cache-dir /content/drive/MyDrive/drama3-colab` to `drama3 up` so the compiled binary and GGUF model are reused across sessions without re-downloading.
+> **Tip — Instant restarts with Google Drive:** If you mount Drive on your session (`colab drivemount -s drama3`), pass `--cache-dir /content/drive/MyDrive/drama3-colab` to `drama3 up` so the compiled binary and GGUF model are reused across sessions without re-downloading.
 
 ---
 

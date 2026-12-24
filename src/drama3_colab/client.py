@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .audio_utils import ensure_reference_wav
+from .audio_utils import encode_output_audio, ensure_reference_wav
 from .colab import ColabBridge, ColabError, SessionInfo, sha256_file
 from .config import (
     CliConfig,
@@ -395,6 +395,8 @@ class Drama3Client:
         skip_empty_chunks: bool = False,
         stream: bool = False,
         lora: Optional[str] = None,
+        output_channels: Optional[int] = None,
+        output_bitrate: Optional[str] = None,
         auto_up: bool = False,
         on_line: Optional[Callable[[str], None]] = None,
     ) -> SynthesisResult:
@@ -524,7 +526,12 @@ class Drama3Client:
             raise ColabError("Drama 3 completed without returning audio output.")
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        self.bridge.download(name, out_wav_remote, output_path)
+        channels = output_channels if output_channels is not None else self.config.default_output_channels
+        bitrate = output_bitrate or self.config.default_output_bitrate
+        with tempfile.TemporaryDirectory(prefix="drama3_out_") as tmp:
+            raw_wav = Path(tmp) / "raw_output.wav"
+            self.bridge.download(name, out_wav_remote, raw_wav)
+            encode_output_audio(raw_wav, output_path, channels=channels, bitrate=bitrate)
 
         saved_take_path: Optional[Path] = None
         if save_take and data.get("take_artifact_remote"):
