@@ -1,0 +1,20 @@
+{
+  "speakers": ["narrator", "detective"],
+  "lines": [
+    {
+      "speaker": "narrator",
+      "direction": "calm, atmospheric noir storytelling",
+      "text": "The ship had been silent for three days. [short pause] Then the hatch began to turn."
+    },
+    {
+      "speaker": "detective",
+      "direction": "tense, hushed whisper",
+      "text": "<whisper>Don't move.</whisper> [sighs] Did you hear that?"
+    },
+    {
+      "speaker": "narrator",
+      "direction": "reassuring, steady",
+      "text": "Nothing answered from the corridor, only the slow creak of steel."
+    }
+  ]
+}

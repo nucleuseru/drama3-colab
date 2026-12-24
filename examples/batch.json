@@ -1,0 +1,16 @@
+[
+  {
+    "id": "01_intro",
+    "direction": "warm, welcoming documentary narrator",
+    "text": "Welcome back. [short pause] Tonight we look into the signal nobody expected.",
+    "seed": 42,
+    "save_take": "batch_intro"
+  },
+  {
+    "id": "02_twist",
+    "direction": "quiet, suspenseful, lowering voice",
+    "text": "Three seconds later, <whisper>every screen in the room went dark.</whisper>",
+    "seed": 43,
+    "postprocess": true
+  }
+]
