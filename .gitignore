@@ -9,3 +9,4 @@ build/
 *.mp3
 *.take.json
 .DS_Store
+logs
