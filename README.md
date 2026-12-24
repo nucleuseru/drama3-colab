@@ -128,3 +128,11 @@ Inspect all presets anytime with `drama3 models`:
 ```bash
 .venv/bin/pytest -v
 ```
+
+---
+
+## License & Credits
+
+- **CLI code:** [MIT License](LICENSE).
+- **Model weights & outputs:** Fish Audio Drama 3 weights and generated outputs are subject to the [Fish Audio Community License](https://huggingface.co/fishaudio/drama-3). Do not clone an identifiable person's voice without their consent.
+- Powered by [Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3), [0xShug0/audio.cpp](https://github.com/0xShug0/audio.cpp), and [google-colab-cli](https://pypi.org/project/google-colab-cli/).
