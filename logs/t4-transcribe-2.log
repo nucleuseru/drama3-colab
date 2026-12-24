@@ -1,0 +1,82 @@
+➜  drama3-colab git:(main) ✗ drama3 voice encode new_man --ref ./ref_audio.wav --auto-transcribe
+Preparing and uploading reference audio 'ref_audio.wav'...
+[drama3-gpu] Auto-transcribing reference audio with faster-whisper (base, CPU)...
+Transcribed reference: While radiation is a great treatment option for prostate cancer, I think for a lot of young men, typically like when I see
+someone in their 40s, 50s, even early 60s, I think robotic surgery is by far better. Why is that? Because they have longevity, they are going to live
+for many years to come. When you start with surgery, if there is any recurrence, you can always give a low dose radiation after surgery. Whereas when
+you start with radiation, if the cancer occurs, it would be very difficult to do surgery after radiation. So, radiation after surgery is possible,
+surgery after radiation is extremely difficult. So, you always want to get a second opinion and you can call 212-365-5000 to get the best opinion for
+your prostate cancer.
+Encoding reference voice into Drama 3 VQ acoustic tokens on Colab GPU...
+[0;31m---------------------------------------------------------------------------[0m[0;31mHTTPError[0m                                 Traceback (most
+recent call last)[0;32m/tmp/ipykernel_449/4281930494.py[0m in [0;36m<cell line: 0>[0;34m()[0m
+[1;32m    161[0m     [0;32mwith[0m [0mheartbeat[0m[0;34m([0m[0;34mf"Running {model_id} on Colab GPU"[0m[0;34m)[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 162[0;31m         [0;32mwith[0m [0murllib[0m[0;34m.[0m[0mrequest[0m[0;34m.[0m[0murlopen[0m[0;34m([0m[0mreq[0m[0;34m,[0m
+[0mtimeout[0m[0;34m=[0m[0mtimeout_sec[0m[0;34m)[0m [0;32mas[0m [0mresp[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    163[0m             [0;32mif[0m [0muse_stream[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[0;32m/usr/lib/python3.13/urllib/request.py[0m in [0;36murlopen[0;34m(url, data, timeout, context)[0m
+[1;32m    188[0m         [0mopener[0m [0;34m=[0m [0m_opener[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 189[0;31m     [0;32mreturn[0m [0mopener[0m[0;34m.[0m[0mopen[0m[0;34m([0m[0murl[0m[0;34m,[0m [0mdata[0m[0;34m,[0m
+[0mtimeout[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    190[0m [0;34m[0m[0m
+[0;32m/usr/lib/python3.13/urllib/request.py[0m in [0;36mopen[0;34m(self, fullurl, data, timeout)[0m
+[1;32m    494[0m             [0mmeth[0m [0;34m=[0m [0mgetattr[0m[0;34m([0m[0mprocessor[0m[0;34m,[0m [0mmeth_name[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 495[0;31m             [0mresponse[0m [0;34m=[0m [0mmeth[0m[0;34m([0m[0mreq[0m[0;34m,[0m [0mresponse[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    496[0m [0;34m[0m[0m
+[0;32m/usr/lib/python3.13/urllib/request.py[0m in [0;36mhttp_response[0;34m(self, request, response)[0m
+[1;32m    603[0m         [0;32mif[0m [0;32mnot[0m [0;34m([0m[0;36m200[0m [0;34m<=[0m [0mcode[0m [0;34m<[0m
+[0;36m300[0m[0;34m)[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 604[0;31m             response = self.parent.error(
+[0m[1;32m    605[0m                 'http', request, response, code, msg, hdrs)
+[0;32m/usr/lib/python3.13/urllib/request.py[0m in [0;36merror[0;34m(self, proto, *args)[0m
+[1;32m    532[0m             [0margs[0m [0;34m=[0m [0;34m([0m[0mdict[0m[0;34m,[0m [0;34m'default'[0m[0;34m,[0m [0;34m'http_error_default'[0m[0;34m)[0m
+[0;34m+[0m [0morig_args[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 533[0;31m             [0;32mreturn[0m [0mself[0m[0;34m.[0m[0m_call_chain[0m[0;34m([0m[0;34m*[0m[0margs[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    534[0m [0;34m[0m[0m
+[0;32m/usr/lib/python3.13/urllib/request.py[0m in [0;36m_call_chain[0;34m(self, chain, kind, meth_name, *args)[0m
+[1;32m    465[0m             [0mfunc[0m [0;34m=[0m [0mgetattr[0m[0;34m([0m[0mhandler[0m[0;34m,[0m [0mmeth_name[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 466[0;31m             [0mresult[0m [0;34m=[0m [0mfunc[0m[0;34m([0m[0;34m*[0m[0margs[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    467[0m             [0;32mif[0m [0mresult[0m [0;32mis[0m [0;32mnot[0m [0;32mNone[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[0;32m/usr/lib/python3.13/urllib/request.py[0m in [0;36mhttp_error_default[0;34m(self, req, fp, code, msg, hdrs)[0m
+[1;32m    612[0m     [0;32mdef[0m [0mhttp_error_default[0m[0;34m([0m[0mself[0m[0;34m,[0m [0mreq[0m[0;34m,[0m [0mfp[0m[0;34m,[0m [0mcode[0m[0;34m,[0m
+[0mmsg[0m[0;34m,[0m [0mhdrs[0m[0;34m)[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 613[0;31m         [0;32mraise[0m [0mHTTPError[0m[0;34m([0m[0mreq[0m[0;34m.[0m[0mfull_url[0m[0;34m,[0m [0mcode[0m[0;34m,[0m
+[0mmsg[0m[0;34m,[0m [0mhdrs[0m[0;34m,[0m [0mfp[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    614[0m [0;34m[0m[0m
+[0;31mHTTPError[0m: HTTP Error 500: Internal Server Error
+The above exception was the direct cause of the following exception:
+[0;31mRuntimeError[0m                              Traceback (most recent call last)[0;32m/tmp/ipykernel_449/4281930494.py[0m in [0;36m<cell line:
+0>[0;34m()[0m
+[1;32m    186[0m [0;32mexcept[0m [0murllib[0m[0;34m.[0m[0merror[0m[0;34m.[0m[0mHTTPError[0m [0;32mas[0m [0mexc[0m[0;34m:[0m[0;34m[0m[0;34m[0m[0m
+[1;32m    187[0m     [0merr_body[0m [0;34m=[0m
+[0mexc[0m[0;34m.[0m[0mread[0m[0;34m([0m[0;34m)[0m[0;34m.[0m[0mdecode[0m[0;34m([0m[0;34m"utf-8"[0m[0;34m,[0m
+[0merrors[0m[0;34m=[0m[0;34m"replace"[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0;32m--> 188[0;31m     [0;32mraise[0m [0mRuntimeError[0m[0;34m([0m[0;34mf"Server returned HTTP {exc.code}: {err_body}\n{tail_log(15)}"[0m[0;34m)[0m
+[0;32mfrom[0m [0mexc[0m[0;34m[0m[0;34m[0m[0m
+[0m[1;32m    189[0m [0;34m[0m[0m
+[1;32m    190[0m [0mwall_seconds[0m [0;34m=[0m [0mround[0m[0;34m([0m[0mtime[0m[0;34m.[0m[0mmonotonic[0m[0;34m([0m[0;34m)[0m [0;34m-[0m
+[0mstarted[0m[0;34m,[0m [0;36m3[0m[0;34m)[0m[0;34m[0m[0;34m[0m[0m
+[0;31mRuntimeError[0m: Server returned HTTP 500: {"error":{"message":"failed to allocate Fish DAC codec encode graph","type":"server_error"}}
+[TIMING ts=20261224-155613] drama3.lm_head_ms 17.589266
+[TIMING ts=20261224-155613] drama3.sampling_ms 12.071927000000002
+[TIMING ts=20261224-155613] drama3.tower_ms 329.852828
+[TIMING ts=20261224-155613] drama3.backbone_step_ms 977.5315769999997
+[TIMING ts=20261224-155613] drama3.codec_ms 101.723141
+[TIMING ts=20261224-155613] drama3.generated_frames 27
+[TRACE ts=20261224-155613] drama3.output_natural_ms 1253.8775510204082
+[TIMING ts=20261224-155613] session.wall_ms 2280.421125
+[SERVER_HTTP_DEBUG] http.headers method=GET path=/health content_length=<none> transfer_encoding=<none> incremental=false prefetched_body_bytes=0
+[SERVER_HTTP_DEBUG] http.body_ready path=/health body_bytes=0
+[SERVER_HTTP_DEBUG] http.headers method=POST path=/v1/tasks/run content_length=928 transfer_encoding=<none> incremental=false prefetched_body_bytes=928
+[SERVER_HTTP_DEBUG] http.body_ready path=/v1/tasks/run body_bytes=928
+ggml_backend_cuda_buffer_type_alloc_buffer: allocating 3960.75 MiB on device 0: cudaMalloc failed: out of memory
+ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 4153144960
+[SERVER_HTTP_DEBUG] http.error failed to allocate Fish DAC codec encode graph
+Error: Command `/home/nucleus/.local/bin/colab exec -s drama3 ...` failed (exit 1): ne> incremental=false prefetched_body_bytes=0
+[SERVER_HTTP_DEBUG] http.body_ready path=/health body_bytes=0
+[SERVER_HTTP_DEBUG] http.headers method=POST path=/v1/tasks/run content_length=928 transfer_encoding=<none> incremental=false prefetched_body_bytes=928
+[SERVER_HTTP_DEBUG] http.body_ready path=/v1/tasks/run body_bytes=928
+ggml_backend_cuda_buffer_type_alloc_buffer: allocating 3960.75 MiB on device 0: cudaMalloc failed: out of memory
+ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 4153144960
+[SERVER_HTTP_DEBUG] http.error failed to allocate Fish DAC codec encode graph
+➜  drama3-colab git:(main) ✗

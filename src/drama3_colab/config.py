@@ -187,17 +187,17 @@ class CliConfig:
         if target_gpu in ("A100", "H100"):
             return 0
         if target_gpu == "T4":
-            # 16 GB VRAM profiles from audio.cpp's fish_drama3 docs.
+            # Calibrated for Colab T4's 14,912 MiB usable VRAM (~2.4 GiB headroom for KV cache + graphs).
             t4_defaults = {
-                "q4": 24,
-                "q4-f32": 24,
-                "q4-bf16": 28,
-                "q4-4bit": 20,
-                "q3": 12,
-                "q2": 8,
+                "q4": 28,
+                "q4-f32": 28,
+                "q4-bf16": 30,
+                "q4-4bit": 24,
+                "q3": 20,
+                "q2": 14,
                 "small": 0,
             }
-            return t4_defaults.get(preset.key, 24)
+            return t4_defaults.get(preset.key, 28)
         return preset.l4_cpu_expert_layers
 
 

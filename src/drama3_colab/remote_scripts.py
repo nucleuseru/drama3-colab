@@ -433,6 +433,7 @@ def write_server_config(model_path: Path, hw: dict) -> dict:
         "fish_drama3.prefill_cache_dir": str(CACHE_DIR),
         "fish_drama3.codec_window_frames": codec_window,
         "fish_drama3.codec_overlap": codec_overlap if codec_window > 0 else False,
+        "fish_drama3.codec_encoder_chunk_samples": 65536,
     }}
 
     stream_opts = {{
@@ -442,6 +443,7 @@ def write_server_config(model_path: Path, hw: dict) -> dict:
         "fish_drama3.codec_batch_frames": 4,
         "fish_drama3.codec_async_decode": True,
         "fish_drama3.reference_cache_dir": str(CACHE_DIR),
+        "fish_drama3.codec_encoder_chunk_samples": 65536,
     }}
     if enable_lora_root:
         stream_opts["fish_drama3.lora_root"] = str(LORAS_DIR)
@@ -980,7 +982,6 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 JSON_BEGIN = {JSON_BEGIN!r}
 JSON_END = {JSON_END!r}
@@ -991,13 +992,27 @@ model_size = os.environ.get("DRAMA3_ASR_MODEL", "base")
 try:
     from faster_whisper import WhisperModel
 except ImportError:
-    print("[drama3-l4] Installing faster-whisper for CPU reference auto-transcription...", flush=True)
+    print("[drama3-gpu] Installing faster-whisper for CPU reference auto-transcription...", flush=True)
     subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "faster-whisper"], check=True)
     from faster_whisper import WhisperModel
 
-print(f"[drama3-l4] Auto-transcribing reference audio with faster-whisper ({{model_size}}, CPU)...", flush=True)
+import numpy as np
+
+# Decode to 16 kHz mono float32 via ffmpeg so faster-whisper bypasses PyAV
+# (av.open on some Colab images rejects metadata_errors="ignore").
+pcm_bytes = subprocess.check_output(
+    [
+        "ffmpeg", "-nostdin", "-loglevel", "error",
+        "-i", audio_path,
+        "-f", "f32le", "-acodec", "pcm_f32le", "-ac", "1", "-ar", "16000",
+        "pipe:1",
+    ]
+)
+audio_np = np.frombuffer(pcm_bytes, dtype=np.float32)
+
+print(f"[drama3-gpu] Auto-transcribing reference audio with faster-whisper ({{model_size}}, CPU)...", flush=True)
 model = WhisperModel(model_size, device="cpu", compute_type="int8")
-segments, info = model.transcribe(audio_path, beam_size=5)
+segments, info = model.transcribe(audio_np, beam_size=5)
 text = " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
 
 print(JSON_BEGIN, flush=True)

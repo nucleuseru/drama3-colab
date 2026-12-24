@@ -91,7 +91,8 @@ def test_config_roundtrip_and_presets(tmp_path: Path, monkeypatch: pytest.Monkey
     assert cfg.resolve_cpu_expert_layers("q4", "L4") == MODEL_PRESETS["q4"].l4_cpu_expert_layers
     assert cfg.resolve_cpu_expert_layers("q3", "L4") == 0
     assert cfg.resolve_cpu_expert_layers("q4", "A100") == 0
-    assert cfg.resolve_cpu_expert_layers("q4", "T4") == 24
+    assert cfg.resolve_cpu_expert_layers("q4", "T4") == 28
+    assert cfg.resolve_cpu_expert_layers("q3", "T4") == 20
 
     cfg.quant = "q3"
     cfg.session_name = "my-l4"
